@@ -10,6 +10,7 @@ import { logEvent } from "./eventLog.ts";
 import { dayOf, Journal, journalDir, type JournalKind } from "./journal.ts";
 import { ProjectNames, projectsFile } from "./projects.ts";
 import { showNotification, waitingNotice, WaitWatch, type Notice } from "./notify.ts";
+import { loadPusher, pushBlock, pushMessage } from "./push.ts";
 import { labelOf } from "../shared/names.ts";
 import { Mailroom, wrap } from "./mail.ts";
 import { readLiveSessions } from "./registry.ts";
@@ -234,6 +235,9 @@ function considerNaming(agent: Agent): void {
 
 const journals = new Map(environments.map((environment) => [environment.id, new Journal(journalDir(environment.configDir))]));
 const waits = new WaitWatch();
+/** Sends "waiting on you" to a phone, if agentville.local.json says where. Off otherwise. */
+const pusher = loadPusher(pushBlock());
+if (pusher) console.log(`Push messages: on (${pusher.describe()})`);
 /** What each agent last asked the user for ("Needs permission: ..."), for the notification. */
 const asked = new Map<string, string>();
 /** Enough about each agent to write its last journal lines after it has left. */
@@ -290,6 +294,7 @@ function chronicle(message: HubMessage, now: number): void {
     known.delete(message.id);
     asked.delete(message.id);
     managing.forget(message.id);
+    pusher?.forget(message.id);
   }
 }
 
@@ -299,6 +304,11 @@ setInterval(() => {
     const parent = agent.kind === "main" ? undefined : state.agents.get(agent.sessionId);
     const environment = environments.find((candidate) => candidate.id === agent.environment);
     tell(waitingNotice(agent, parent, environment?.name ?? agent.environment, asked.get(agent.id)), { agentId: agent.id, environment: agent.environment });
+    if (pusher) {
+      // What it is waiting for (a command, a path) goes only when the config says so.
+      const detail = pusher.config.detail ? (asked.get(agent.id) ?? agent.currentAction?.text ?? undefined) : undefined;
+      void pusher.notify(agent.sessionId, pushMessage(agent, parent, environment?.name ?? agent.environment, detail), Date.now());
+    }
   }
 }, 1000);
 

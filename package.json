@@ -24,6 +24,7 @@
     "hooks": "tsx scripts/hooks.ts",
     "pair": "tsx scripts/pair.ts",
     "manage": "tsx scripts/manage.ts",
+    "push": "tsx scripts/push.ts",
     "shot": "tsx scripts/shot.ts",
     "characters": "tsx scripts/characters.ts",
     "sounds": "tsx scripts/sounds.ts"
