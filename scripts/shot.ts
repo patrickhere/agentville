@@ -9,13 +9,32 @@
 // URL, that image is saved instead of a screenshot.
 
 import { spawn } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { delimiter, isAbsolute, join } from "node:path";
 import WebSocket from "ws";
+import { chromeCandidates } from "../hub/desktop.ts";
 import { HUB_PORT } from "../shared/events.ts";
 
-const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+/** The first candidate that exists: a full path as given, a bare name on the PATH. */
+function findChrome(): string | null {
+  for (const candidate of chromeCandidates()) {
+    if (isAbsolute(candidate)) {
+      if (existsSync(candidate)) return candidate;
+      continue;
+    }
+    for (const dir of (process.env.PATH ?? "").split(delimiter)) {
+      if (dir && existsSync(join(dir, candidate))) return join(dir, candidate);
+    }
+  }
+  return null;
+}
+
+const CHROME = findChrome();
+if (!CHROME) {
+  console.error("Could not find Google Chrome or Chromium. Install one, or set AGENTVILLE_CHROME to its path.");
+  process.exit(1);
+}
 const DEBUG_PORT = 9333;
 const DATA_URL = "data:image/png;base64,";
 let savedFromScript = false;
