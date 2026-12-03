@@ -231,6 +231,19 @@ export class VillageScene extends Phaser.Scene {
     return { x: camera.midPoint.x, y: camera.midPoint.y, zoom: camera.zoom, minZoom: this.minZoom };
   }
 
+  /** Follow a villager from close enough that, on a screen nobody touches, you can see what it is doing. */
+  closeUp(id: string): void {
+    this.following = id;
+    const camera = this.cameras.main;
+    this.tweens.add({ targets: camera, zoom: Math.min(this.minZoom * 2.4, MAX_ZOOM), duration: 1200, ease: "Sine.easeInOut" });
+  }
+
+  /** Stop following anyone and show the whole village, as the 0 key does. */
+  overview(): void {
+    this.following = null;
+    this.fitToScreen(true);
+  }
+
   /** Ease the camera over to a resident and keep it in view as it walks; null lets go. */
   follow(id: string | null): void {
     this.following = id;

@@ -2,6 +2,7 @@ import * as Phaser from "phaser";
 import type { Agent, AgentDetails, AskView, FeedItem, HistoryItem, HubMessage, Mail } from "../../shared/events.ts";
 import { connectHub } from "./hub.ts";
 import { hubFetch, isPaired, UNPAIRED } from "./key.ts";
+import { ambientFocus, ambientOptions, isQuiet } from "./village/ambientMode.ts";
 import { demoAgents, demoDetails, startBusyDemo } from "./village/demo.ts";
 import { Panels } from "./village/panels.ts";
 import { SettingsPanel } from "./village/settings.ts";
@@ -56,6 +57,11 @@ const query = new URLSearchParams(location.search);
 const demoCount = Number(query.get("demo") ?? 0);
 const demo = demoCount > 0;
 document.getElementById("demo-exit")!.hidden = !demo;
+
+// `/?ambient`: for a screen nobody touches. Nothing to click; the camera goes to
+// whoever needs you, else takes turns with the busy villagers.
+const ambient = ambientOptions(query);
+document.body.classList.toggle("ambient", ambient !== null);
 
 const scene = (): VillageScene | null => game.scene.getScene("village") as VillageScene | null;
 const residents = (): VillageScene["residents"] => scene()?.residents;
@@ -285,6 +291,32 @@ function select(id: string | null, moveCamera: boolean): void {
   if (moveCamera || selected === null) scene()?.follow(selected);
   render();
   void loadDetails();
+}
+
+if (ambient) {
+  const bannerEl = document.getElementById("ambient-waiting")!;
+  let watching: string | null = null;
+  let since = 0;
+  // Start once the scene has finished setting up: it fits the camera to the whole
+  // village as its last step, which would undo a close-up made before then.
+  game.events.once(RESIDENTS_READY, () => window.setTimeout(() => window.setInterval(() => {
+    const view = scene();
+    if (!view) return;
+    const all = [...agents.values()];
+    const now = Date.now();
+    const next = ambientFocus(all, watching, since, now, ambient.dwellMs);
+    if (next !== watching) {
+      watching = next;
+      since = now;
+      if (next) view.closeUp(next);
+      else view.overview();
+    }
+    const waiting = all.filter((agent) => agent.kind === "main" && agent.status === "waiting").length + new Set(all.filter((agent) => agent.kind === "subagent" && agent.status === "waiting").map((agent) => agent.sessionId)).size;
+    bannerEl.hidden = waiting === 0;
+    bannerEl.textContent = waiting === 1 ? "1 waiting on you" : `${waiting} waiting on you`;
+    // Dimmed in the quiet hours, unless someone needs you.
+    document.body.classList.toggle("dim", waiting === 0 && isQuiet(new Date().getHours(), ambient.quiet));
+  }, 1000), 0));
 }
 
 window.setInterval(() => {

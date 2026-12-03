@@ -334,6 +334,25 @@
       .dialogue .words > strong { color: var(--gold); font-size: 0.82rem; }
       .dialogue .said { margin: 0.25rem 0 0; max-height: 10rem; overflow-y: auto; font-size: 0.86rem; }
       [hidden] { display: none !important; }
+      /*
+       * Ambient mode (/?ambient), for a screen nobody touches: the map fills it,
+       * the party list stays small in a corner, and the only words are who is
+       * waiting on you. Nothing here can be clicked.
+       */
+      #ambient-waiting { display: none; }
+      body.ambient header, body.ambient #hint, body.ambient #zoom, body.ambient #placeholder, body.ambient #empty, body.ambient #mixer, body.ambient #settings { display: none !important; }
+      body.ambient #game { inset: 0; }
+      body.ambient #panels { pointer-events: none; }
+      body.ambient #panels .window:not(.party) { display: none !important; }
+      body.ambient .party { top: 0.7rem; width: 12rem; max-height: calc(100vh - 1.4rem); opacity: 0.92; }
+      body.ambient #ambient-waiting:not([hidden]) {
+        display: block; position: fixed; z-index: 3; top: 0.8rem; left: 50%; transform: translateX(-50%);
+        padding: 0.45rem 1.1rem; border: 2px solid #ff6b5e; border-radius: 8px; background: rgba(20, 18, 31, 0.88);
+        color: #ff6b5e; font-size: 1.3rem; font-weight: bold; animation: pulse 1.1s ease-in-out infinite;
+      }
+      body.ambient #game canvas { transition: filter 2s ease; }
+      body.ambient.dim #game canvas { filter: brightness(0.3) saturate(0.6); }
+      body.ambient.dim .party { opacity: 0.35; }
       #placeholder { right: 0.7rem; color: #f0c14b; }
     </style>
   </head>
@@ -372,6 +391,7 @@
       <p class="actions"><a href="/?demo=12&amp;busy">See a demo village</a><button id="empty-close" type="button">Hide</button></p>
     </div>
     <div id="panels"></div>
+    <div id="ambient-waiting" hidden></div>
     <button id="hint" class="note" type="button" title="Hide the help (H)"><span class="keys">Click a resident · Tab next · Esc close · P party · H help · M sound · drag to pan · scroll to zoom · 0 resets · L names · G walkable ground</span><span class="folded-label">? Help</span></button>
     <div id="placeholder" class="note">Placeholder art</div>
     <script type="module" src="/src/villagePage.ts"></script>
