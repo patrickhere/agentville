@@ -1,10 +1,11 @@
 // Noticing when a villager is waiting on the user, and telling them. No AI:
 // this has to be immediate and dependable. The watching is pure and tested;
-// only `showNotification` touches the desktop.
+// only `showNotification` touches the desktop, with the command desktop.ts picks.
 
 import { execFile } from "node:child_process";
 import type { Agent } from "../shared/events.ts";
 import { labelOf } from "../shared/names.ts";
+import { notificationCommand } from "./desktop.ts";
 
 /** A wait must last this long before the user is told: most permission requests are answered at once. */
 export const NOTIFY_AFTER_MS = 4_000;
@@ -81,16 +82,23 @@ export function waitingNotice(agent: Agent, parent: Agent | undefined, environme
   return { title: `${helper}${project} needs you`, body: `${what} · ${environmentName}` };
 }
 
-/** AppleScript string literal: only quotes and backslashes need escaping, and control characters are dropped. */
-function quoted(text: string): string {
-  return `"${text.replace(/[\u0000-\u001f]/g, " ").replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
-}
+/** Set once the notifier turns out not to be installed, so the hub says so once rather than on every wait. */
+let notifierMissing = false;
 
-/** Raise a macOS notification. Does nothing elsewhere, and never throws. */
+/** Raise a desktop notification (macOS, or Linux with notify-send). Does nothing elsewhere, and never throws. */
 export function showNotification(notice: Notice): void {
-  if (process.platform !== "darwin" || process.env.AGENTVILLE_NOTIFY === "0") return;
-  const script = `display notification ${quoted(notice.body.slice(0, 200))} with title ${quoted(notice.title.slice(0, 100))} sound name "Glass"`;
-  execFile("/usr/bin/osascript", ["-e", script], { timeout: 5000 }, (error) => {
-    if (error) console.error("notification:", error.message);
+  if (notifierMissing || process.env.AGENTVILLE_NOTIFY === "0") return;
+  const command = notificationCommand(notice);
+  if (!command) return;
+  execFile(command.file, command.args, { timeout: 5000 }, (error) => {
+    if (!error) return;
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+      // Several waits can fall due together, so more than one attempt may fail this way.
+      if (notifierMissing) return;
+      notifierMissing = true;
+      console.error(`notification: ${command.file} was not found, so there will be no desktop notifications. Install it (on Linux, the libnotify package), or set AGENTVILLE_NOTIFY=0 to silence this.`);
+      return;
+    }
+    console.error("notification:", error.message);
   });
 }
