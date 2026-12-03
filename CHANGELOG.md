@@ -77,6 +77,9 @@ Notable changes to Agentville. The format follows
   browser), and clicking one opens the village at the villager it is about.
   With no page open, or the page not allowed, macOS shows them as before.
 
+- `npm run pair` no longer prints the pairing key when the browser opener runs
+  but fails (Node's error message repeated the whole command line).
+
 ## [1.1.0] - 2026-12-02
 
 ### Added

@@ -174,7 +174,9 @@ Everything above works the same way. The differences:
   `notify-send` the hub says so once and carries on without notifications.
 - **`npm run pair`** opens the browser with `xdg-open`. On a machine without a
   desktop (over SSH, say) it cannot, and tells you where the key is kept so you
-  can open the link yourself.
+  can open the link yourself. If the link opens in something other than a
+  browser, no default browser is set yet: choose one in your desktop's
+  settings.
 - **`npm run shot`** looks for `google-chrome-stable`, `google-chrome`,
   `chromium` or `chromium-browser` on your `PATH`, or the path in
   `AGENTVILLE_CHROME`.
