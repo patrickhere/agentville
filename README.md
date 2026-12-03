@@ -13,8 +13,8 @@ reply and type back to it.
 Agentville runs entirely on your own machine. There is no account, no server
 and no telemetry.
 
-> **Status: early.** It works and is used daily by its author, but it has only
-> been run on macOS, the interfaces will change, and parts of it (noted below)
+> **Status: early.** It works and is used daily by its author on macOS. Linux
+> support is newer. The interfaces will change, and parts of it (noted below)
 > have not been tested outside one setup.
 
 Agentville is an independent project. It is not affiliated with or endorsed by
@@ -92,7 +92,8 @@ and where its limits are.
 
 ## Quick start
 
-You need macOS, Node.js 22 or later, and Claude Code installed and signed in.
+You need macOS or Linux, Node.js 22 or later, and Claude Code installed and
+signed in.
 Agentville was built against Claude Code 2.1; see the note on versions in
 [INSTALL.md](INSTALL.md#requirements).
 

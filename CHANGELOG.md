@@ -55,6 +55,10 @@ Notable changes to Agentville. The format follows
     passes.
   - Where he keeps watch, a villager failing three times in five minutes
     becomes an issue for him instead of a note to the Mayor.
+- Linux support. Desktop notifications use `notify-send`, `npm run pair` opens
+  the browser with `xdg-open`, and `npm run shot` finds Chrome or Chromium on
+  the `PATH` (or at `AGENTVILLE_CHROME`). If the notifier is not installed the
+  hub says so once instead of on every wait. CI also runs on Ubuntu.
 
 ### Fixed
 

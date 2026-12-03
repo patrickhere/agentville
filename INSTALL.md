@@ -2,9 +2,9 @@
 
 ## Requirements
 
-- **macOS.** Agentville has only been run on macOS. The hub and page are plain
-  Node.js and a browser, so Linux may work, but notifications use macOS and
-  nothing else has been tested. Windows is untested.
+- **macOS or Linux.** Agentville is used daily on macOS. Linux is supported
+  but has seen much less use; see [On Linux](#on-linux) for the few
+  differences. Windows is untested.
 - **Node.js 22 or later.**
 - **Claude Code**, installed, signed in, and with `claude` on your `PATH`.
   Agentville was built and tested against Claude Code 2.1. It reads the
@@ -164,12 +164,33 @@ the header.
 [ASSETS.md](ASSETS.md#sound) has the details: the list of sound ids, what each
 is for, and why the files are not shipped.
 
+## On Linux
+
+Everything above works the same way. The differences:
+
+- **Notifications** use `notify-send`, from the `libnotify` package
+  (`libnotify-bin` on Debian and Ubuntu). They need a desktop session with a
+  notification daemon, which GNOME, KDE and most others run. Without
+  `notify-send` the hub says so once and carries on without notifications.
+- **`npm run pair`** opens the browser with `xdg-open`. On a machine without a
+  desktop (over SSH, say) it cannot, and tells you where the key is kept so you
+  can open the link yourself.
+- **`npm run shot`** looks for `google-chrome-stable`, `google-chrome`,
+  `chromium` or `chromium-browser` on your `PATH`, or the path in
+  `AGENTVILLE_CHROME`.
+- **The hooks** need `curl` and a POSIX `sh`, which every distribution has.
+
+Remember the hub is local only: keep it on the machine your Claude Code
+sessions run on, and see [SECURITY.md](SECURITY.md) before running it on a
+machine other people log in to.
+
 ## Settings you can pass in the environment
 
 | Variable | Does |
 |---|---|
 | `AGENTVILLE_PORT` | Port for the hub, the hook installer and the hooks (default `4747`). Set it when installing hooks, when starting the hub, and in the environment your Claude Code sessions run in. |
-| `AGENTVILLE_NOTIFY=0` | No macOS notifications. |
+| `AGENTVILLE_NOTIFY=0` | No desktop notifications. |
+| `AGENTVILLE_CHROME` | Path to Chrome or Chromium for `npm run shot`, if it is not found by itself. |
 | `AGENTVILLE_LOG_EVENTS=1` | Write raw hook events to `data/events.jsonl` for debugging. They contain your prompts and tool input. |
 
 ## Where your data is kept
