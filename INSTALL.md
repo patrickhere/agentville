@@ -177,6 +177,16 @@ Everything above works the same way. The differences:
   can open the link yourself. If the link opens in something other than a
   browser, no default browser is set yet: choose one in your desktop's
   settings.
+- **Start at login.** `npm run service -- install` writes a systemd user
+  service (`~/.config/systemd/user/agentville.service`) that runs the hub with
+  the node you ran it with, enables it and starts it. `npm run service --
+  status` shows it, `npm run service -- uninstall` stops and removes it, and
+  `journalctl --user -u agentville` has its output. Run install again after
+  moving this folder or changing node. systemd stops a user's services when
+  their last session ends; on a machine you only reach over SSH, run
+  `loginctl enable-linger` (with `sudo` on some systems) to keep the hub
+  running. On NixOS, install node in your profile or system packages rather
+  than using it from `nix-shell`, whose copy is removed by garbage collection.
 - **`npm run shot`** looks for `google-chrome-stable`, `google-chrome`,
   `chromium` or `chromium-browser` on your `PATH`, or the path in
   `AGENTVILLE_CHROME`.
