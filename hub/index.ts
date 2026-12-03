@@ -50,6 +50,7 @@ import { clip } from "../shared/describe.ts";
 import { connectorFindings, hookFindings, listConnectors, signInFindings, type ConnectorState } from "./upkeep.ts";
 import { signInWarnings } from "./residents.ts";
 import { KEY_HEADER, keyMatches, loadKey } from "./pageKey.ts";
+import { Metrics, metricsAddress, serveMetrics } from "./metrics.ts";
 
 const HUB_VERSION = "1.1.0";
 const HOST = "127.0.0.1"; // local only: the hub carries agent activity
@@ -234,6 +235,8 @@ function considerNaming(agent: Agent): void {
 
 const journals = new Map(environments.map((environment) => [environment.id, new Journal(journalDir(environment.configDir))]));
 const waits = new WaitWatch();
+/** Counts for Prometheus, when AGENTVILLE_METRICS_PORT asks for them. */
+const metrics = new Metrics(environments.map((environment) => environment.id));
 /** What each agent last asked the user for ("Needs permission: ..."), for the notification. */
 const asked = new Map<string, string>();
 /** Enough about each agent to write its last journal lines after it has left. */
@@ -283,7 +286,10 @@ function chronicle(message: HubMessage, now: number): void {
     considerNaming(message.agent);
     const change = waits.observe(message.agent, now);
     if (change?.type === "started") record(message.agent.id, "wait", message.agent.currentAction?.text ?? "Waiting for the user", now);
-    if (change?.type === "ended") record(message.agent.id, "resume", "The wait ended", now, change.seconds);
+    if (change?.type === "ended") {
+      record(message.agent.id, "resume", "The wait ended", now, change.seconds);
+      metrics.waitAnswered(message.agent.environment, change.seconds);
+    }
   } else if (message.type === "agent-remove") {
     const change = waits.forget(message.id, now);
     if (change) record(message.id, "resume", "Left while waiting", now, change.seconds);
@@ -966,6 +972,7 @@ async function handleHookEvent(event: HookEvent): Promise<HookReply> {
   }
   const logged = environments.find((candidate) => candidate.id === state.sessionEnvironment.get(event.session_id));
   if (logged && inForce(logged.id).log) logEvent(now, event);
+  if (logged && event.hook_event_name === "PermissionRequest") metrics.permissionAsked(logged.id);
 
   // Hooks are separate processes, so a session's last few events can arrive
   // after its SessionEnd. Only a new start or a new prompt brings it back.
@@ -1819,3 +1826,11 @@ http.listen(HUB_PORT, HOST, () => {
   console.log(`Agentville is running at http://localhost:${HUB_PORT}`);
   console.log("To answer and approve from a browser, pair it once: npm run pair");
 });
+
+// Prometheus metrics, only when asked for, on a port of their own.
+try {
+  const address = metricsAddress();
+  if (address) serveMetrics(address, () => metrics.render(state.agents.values(), startedAt), () => console.log(`Metrics for Prometheus at http://${address.host.includes(":") ? `[${address.host}]` : address.host}:${address.port}/metrics`));
+} catch (error) {
+  console.error(`${(error as Error).message}; metrics are off`);
+}
