@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { chromeCandidates, notificationCommand, openCommand } from "../hub/desktop.ts";
+import { execFileSync } from "node:child_process";
+import { chromeCandidates, failureReason, notificationCommand, openCommand } from "../hub/desktop.ts";
 
 const notice = { title: 'Bram (api) needs you', body: 'Needs permission: run "rm -rf build" \\ now · Work' };
 
@@ -49,4 +50,24 @@ test("Chrome is looked for where each platform keeps it, after AGENTVILLE_CHROME
   assert.deepEqual(chromeCandidates("linux", {}), ["google-chrome-stable", "google-chrome", "chromium", "chromium-browser"]);
   assert.equal(chromeCandidates("linux", { AGENTVILLE_CHROME: "/opt/chrome/chrome" })[0], "/opt/chrome/chrome");
   assert.deepEqual(chromeCandidates("win32", {}), []);
+});
+
+test("a failed opener is described without its arguments, which can hold the pairing key", () => {
+  const key = "c897ac17bfbe3fd4feffd48d6deeae9f6a99b1280559b107";
+  const link = `http://localhost:4747/#key=${key}`;
+  const caught = (file: string, args: string[]): unknown => {
+    try {
+      execFileSync(file, args, { stdio: "ignore" });
+    } catch (error) {
+      return error;
+    }
+    assert.fail(`${file} was expected to fail`);
+  };
+  const missing = caught("agentville-no-such-opener", [link]);
+  assert.equal(failureReason("agentville-no-such-opener", missing), "agentville-no-such-opener is not installed");
+  // An opener that runs and fails is where node's own message gives the key away (xdg-open without a desktop).
+  const failed = caught(process.execPath, ["-e", "process.exit(3)", link]);
+  assert.ok(String((failed as Error).message).includes(key), "node's own message carries the arguments");
+  assert.equal(failureReason("xdg-open", failed), "xdg-open exited with status 3");
+  assert.equal(failureReason("xdg-open", {}), "xdg-open could not be run");
 });

@@ -50,6 +50,19 @@ export function openCommand(url: string, platform: NodeJS.Platform = process.pla
 }
 
 /**
+ * Why a command could not be run, in words that never repeat its arguments.
+ * Node's own error message includes the whole command line, and for pairing
+ * that line carries the key.
+ */
+export function failureReason(file: string, error: unknown): string {
+  const { code, status, signal } = (error ?? {}) as { code?: unknown; status?: unknown; signal?: unknown };
+  if (code === "ENOENT") return `${file} is not installed`;
+  if (typeof status === "number") return `${file} exited with status ${status}`;
+  if (typeof signal === "string") return `${file} was stopped by ${signal}`;
+  return `${file} could not be run`;
+}
+
+/**
  * Where to look for Chrome (or Chromium) for headless screenshots, in order.
  * AGENTVILLE_CHROME, if set, is tried first. Bare names are looked up on the PATH.
  */
