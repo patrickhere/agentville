@@ -7,6 +7,10 @@ Notable changes to Agentville. The format follows
 
 ### Added
 
+- Ambient mode, `/?ambient`, for a screen nobody touches: the map fills it, the
+  party list stays small in a corner, and the camera goes to whoever is waiting
+  on you, otherwise taking turns with the busy villagers. "N waiting on you"
+  shows across the top, and the screen dims at night unless someone needs you.
 - Waiting on background work. A session whose turn has ended while something
   it started is still running (a background command, a monitor, a helper or
   workflow sent off by itself, a wake-up) is shown as waiting on that, not as

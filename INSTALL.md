@@ -78,6 +78,12 @@ says "View only" in the header.
 
 - The town crier, a plain list of residents and events, is at `/feed.html`. Click a resident there to read its conversation.
 - A village of made-up residents is at `/?demo=12&busy`.
+- `/?ambient` is for a screen nobody touches, such as a wall tablet or a spare
+  monitor. The map fills it and the camera looks after itself: it goes to
+  whoever is waiting on you and stays until you answer, and otherwise takes
+  turns with the busy villagers. `dwell=30` changes how many seconds each turn
+  lasts (20). The screen dims from 23:00 to 07:00 unless someone is waiting;
+  `quiet=22-6` changes the hours and `quiet=off` keeps it bright.
 
 ## 4. Optional: more than one environment
 
