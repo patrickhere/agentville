@@ -50,6 +50,13 @@ source, never other files in the project folder. The residents' own tool
 endpoints are served at an address containing a secret that changes each time
 the hub starts, and refuse browsers altogether.
 
+**Metrics are counts.** With `AGENTVILLE_METRICS_PORT` set, a separate
+port serves `/metrics` and refuses everything else: it cannot answer, approve
+or change anything, and has no route to the hub's. Its labels are environment
+ids from `agentville.local.json` and fixed words (the state), so no session
+text, names, projects or paths reach it. It listens on `127.0.0.1` unless
+`AGENTVILLE_METRICS_HOST` says otherwise.
+
 **Approvals name what they approve.** Keeping the Mayor's notes or confirming
 your Slack account sends back what the page showed you, and is refused if that
 has changed in the meantime. Drafts have identifiers that cannot be guessed
@@ -191,6 +198,10 @@ login only.
   `data/village.json`, readable only by you, holds each villager's folder,
   state, what it left running, and the start of what it was last asked. An
   environment with its record switched off has those words left out.
+- **Metrics on the network have no login.** With `AGENTVILLE_METRICS_HOST`
+  set beyond `127.0.0.1`, anyone who can reach the port can see how many
+  sessions you have, in which state, and how long you take to answer. Allow
+  only your Prometheus to reach it.
 - **The optional debug log** (`AGENTVILLE_LOG_EVENTS=1`) writes your prompts
   and tool input to `data/events.jsonl` in plain text.
 

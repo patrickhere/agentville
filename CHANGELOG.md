@@ -55,6 +55,11 @@ Notable changes to Agentville. The format follows
     passes.
   - Where he keeps watch, a villager failing three times in five minutes
     becomes an issue for him instead of a note to the Mayor.
+- Metrics for Prometheus. `AGENTVILLE_METRICS_PORT=9464` serves `/metrics` on
+  a port of its own, on `127.0.0.1` unless `AGENTVILLE_METRICS_HOST` says
+  otherwise: sessions and helpers by state, a count of permission requests,
+  and how long villagers wait on you before an answer. Labels are environment
+  ids and states only. Off unless set.
 
 ### Fixed
 

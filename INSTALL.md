@@ -164,12 +164,35 @@ the header.
 [ASSETS.md](ASSETS.md#sound) has the details: the list of sound ids, what each
 is for, and why the files are not shipped.
 
+## 7. Optional: metrics for Prometheus
+
+```sh
+AGENTVILLE_METRICS_PORT=9464 npm start
+```
+
+serves `http://127.0.0.1:9464/metrics`, on a port of its own. It only counts:
+
+| Metric | What |
+|---|---|
+| `agentville_sessions{environment,state}` | Sessions working, waiting or idle |
+| `agentville_subagents{environment,state}` | Helpers working, waiting or idle |
+| `agentville_permission_requests_total{environment}` | Permission requests since the hub started |
+| `agentville_wait_answered_seconds{environment}` | Histogram: how long a villager waited on you before it was answered |
+| `agentville_hub_start_time_seconds` | When the hub started |
+
+The labels are your environment ids and the state, never session names,
+prompts, projects or folders. To scrape from another machine, add
+`AGENTVILLE_METRICS_HOST=0.0.0.0` (or one of the machine's addresses); that
+port serves `/metrics` and nothing else.
+
 ## Settings you can pass in the environment
 
 | Variable | Does |
 |---|---|
 | `AGENTVILLE_PORT` | Port for the hub, the hook installer and the hooks (default `4747`). Set it when installing hooks, when starting the hub, and in the environment your Claude Code sessions run in. |
 | `AGENTVILLE_NOTIFY=0` | No macOS notifications. |
+| `AGENTVILLE_METRICS_PORT` | Serve Prometheus metrics at `/metrics` on this port, apart from the village. Off unless set. |
+| `AGENTVILLE_METRICS_HOST` | Address for the metrics port (default `127.0.0.1`). `0.0.0.0` lets a Prometheus on another machine scrape it. |
 | `AGENTVILLE_LOG_EVENTS=1` | Write raw hook events to `data/events.jsonl` for debugging. They contain your prompts and tool input. |
 
 ## Where your data is kept
