@@ -55,6 +55,13 @@ Notable changes to Agentville. The format follows
     passes.
   - Where he keeps watch, a villager failing three times in five minutes
     becomes an issue for him instead of a note to the Mayor.
+- Push messages: "Bram needs you" on your phone when a villager has been
+  waiting on you for a few seconds, through an ntfy topic or any JSON webhook.
+  Off unless `agentville.local.json` has a `push` block. The message holds the
+  name, a tool's name and the environment, nothing more unless you ask; at
+  most one per villager every ten minutes. An optional token is kept in
+  `data/push-token` (`npm run push -- token`) and never logged; `npm run push
+  -- test` sends a test message.
 
 ### Fixed
 

@@ -164,21 +164,54 @@ the header.
 [ASSETS.md](ASSETS.md#sound) has the details: the list of sound ids, what each
 is for, and why the files are not shipped.
 
+## 7. Optional: "needs you" on your phone
+
+The hub can send a push message when a villager has been waiting on you for a
+few seconds, to an [ntfy](https://ntfy.sh) topic or to any webhook that takes
+JSON. It is off unless you add a `push` block to `agentville.local.json`:
+
+```json
+{
+  "environments": [ { "id": "work", "name": "Work", "configDir": "~/.claude" } ],
+  "push": { "preset": "ntfy", "url": "https://ntfy.sh/your-topic" }
+}
+```
+
+- `preset`: `"ntfy"`, or `"webhook"` (the default) for a POST of
+  `{ "event": "waiting", "villager", "title", "message", "environment" }`.
+- `url`: https, or http only to `localhost`. No user name or password in it.
+- `everyMinutes`: at most one message per villager in that many minutes
+  (default 10). However many are waiting, no more than 30 an hour.
+- `detail`: `true` adds what it is waiting for, such as the command. Off by
+  default, since the push service and your lock screen see the message.
+
+A message says only who needs you and a short line: "Bram needs you",
+"Permission for Bash · Work". If your server wants a token:
+
+```sh
+npm run push -- token    # asks for it without showing it, saves data/push-token
+npm run push -- test     # sends one test message
+```
+
+Restart the hub after changing either. It prints `Push messages: on (...)`
+with the kind and host only. `AGENTVILLE_PUSH=0` switches it off for one run.
+
 ## Settings you can pass in the environment
 
 | Variable | Does |
 |---|---|
 | `AGENTVILLE_PORT` | Port for the hub, the hook installer and the hooks (default `4747`). Set it when installing hooks, when starting the hub, and in the environment your Claude Code sessions run in. |
 | `AGENTVILLE_NOTIFY=0` | No macOS notifications. |
+| `AGENTVILLE_PUSH=0` | No push messages, whatever `agentville.local.json` says. |
 | `AGENTVILLE_LOG_EVENTS=1` | Write raw hook events to `data/events.jsonl` for debugging. They contain your prompts and tool input. |
 
 ## Where your data is kept
 
-Everything stays on your machine.
+Everything stays on your machine, except push messages if you switch them on.
 
 | What | Where |
 |---|---|
-| Names you give villagers, the pairing key, optional debug log | `data/` in this folder (git-ignored) |
+| Names you give villagers, the pairing key, the push token, optional debug log | `data/` in this folder (git-ignored) |
 | The village record, settings, project names, tool list | `<config dir>/agentville/` |
 | The Mayor's notes and conversation | `<config dir>/agentville/mayor/` |
 | The Mayor's briefing, tasks, and notes waiting for you | `<config dir>/agentville/mayor-kept/` (a folder he cannot read) |

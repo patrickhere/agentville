@@ -50,6 +50,16 @@ source, never other files in the project folder. The residents' own tool
 endpoints are served at an address containing a secret that changes each time
 the hub starts, and refuse browsers altogether.
 
+**Push messages are off, and say little.** Nothing is sent anywhere unless
+`agentville.local.json` has a `push` block. A message holds a villager's name,
+"needs you", a tool's name and the environment's name: no prompts, commands,
+paths or file contents unless you set `"detail": true`. The address must be
+https (http only to this machine) and may not carry a password; a redirect is
+refused, so a token never follows one to another host. The token is kept in
+`data/push-token`, which the hub refuses to use if others can read it, and is
+never printed; failures are logged by host and status only. At most one
+message per villager every ten minutes (by default) and 30 an hour.
+
 **Approvals name what they approve.** Keeping the Mayor's notes or confirming
 your Slack account sends back what the page showed you, and is refused if that
 has changed in the meantime. Drafts have identifiers that cannot be guessed
@@ -191,6 +201,10 @@ login only.
   `data/village.json`, readable only by you, holds each villager's folder,
   state, what it left running, and the start of what it was last asked. An
   environment with its record switched off has those words left out.
+- **A push service sees the names.** With push messages on, the service you
+  chose (and anyone who knows a public ntfy topic) learns your villagers'
+  names, the tools they ask for, your environments' names and when you are
+  needed. Use a hard-to-guess topic, or your own server with a token.
 - **The optional debug log** (`AGENTVILLE_LOG_EVENTS=1`) writes your prompts
   and tool input to `data/events.jsonl` in plain text.
 
